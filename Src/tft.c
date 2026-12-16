@@ -107,10 +107,11 @@ static inline void out(bus_t t)
 
 static inline void strobe(void)
 {
+    /* >= 60 ns low and >= 60 ns high at 128 MHz: wide margin for the panel and shield */
     WR_L();
-    NOP();
-    NOP();
+    __asm volatile(".rept 8\n nop\n .endr");
     WR_H();
+    __asm volatile(".rept 8\n nop\n .endr");
 }
 
 static inline void wr8(uint8_t v)
@@ -625,8 +626,7 @@ void tft_init(void)
 /*
  * Look-up table: byte value -> BSRR words for the three GPIO ports, built with
  * the original enc().  A table look-up replaces the eight conditional bit
- * tests of enc() per byte.  The WR strobe (strobe()) is the original one, so
- * the bus timing seen by the ILI9486 is the same as for tft_rect().
+ * tests of enc() per byte.  The WR strobe is shared with tft_rect().
  * 256 * 12 bytes = 3 KB of RAM, built lazily on the first call.
  */
 static bus_t bus_lut[256];

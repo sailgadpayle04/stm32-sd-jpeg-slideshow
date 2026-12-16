@@ -18,9 +18,10 @@ extern "C" {
 
 /* ================= CLOCKS ================= */
 
-/* SystemInit() is empty, so the MCU runs from the 16 MHz HSI, no PLL. */
-#define SYSCLK_HZ   16000000u
-#define APB2_HZ     SYSCLK_HZ
+/* Set by SystemInit(): HSI 16 MHz -> PLL. 128 MHz keeps the SD clock at exactly
+ * 4 MHz (APB2 / 16) and needs no over-drive. */
+#define SYSCLK_HZ   128000000u
+#define APB2_HZ     (SYSCLK_HZ / 2u)
 
 /* ================= REGISTER DEFINITIONS ================= */
 
@@ -55,6 +56,11 @@ typedef struct {
 
 #define SPI1 ((SPI_t *)0x40013000u)
 
+#define RCC_CR      (*(volatile uint32_t *)0x40023800u)
+#define RCC_PLLCFGR (*(volatile uint32_t *)0x40023804u)
+#define RCC_CFGR    (*(volatile uint32_t *)0x40023808u)
+#define FLASH_ACR   (*(volatile uint32_t *)0x40023C00u)
+
 #define RCC_AHB1ENR (*(volatile uint32_t *)0x40023830u)
 #define RCC_APB2ENR (*(volatile uint32_t *)0x40023844u)
 
@@ -62,11 +68,10 @@ typedef struct {
 #define SYST_RVR (*(volatile uint32_t *)0xE000E014u)
 #define SYST_CVR (*(volatile uint32_t *)0xE000E018u)
 
-#define NOP() __asm volatile("nop")
 
 /* ================= TIMING (implemented in main.c) ================= */
 
-/* Blocking delay (SysTick polling, 16 MHz HSI). Original implementation. */
+/* Blocking delay (SysTick polling). */
 void delay_ms(uint32_t ms);
 
 /*

@@ -39,13 +39,28 @@
 #define ERROR_TIME_MS       2000u
 #define RETRY_TIME_MS       3000u
 
-/* ================= ORIGINAL: SystemInit / delay ================= */
+/* ================= SystemInit / delay ================= */
 
-__attribute__((weak)) void SystemInit(void) {}
+/* Called by the start-up code before .data/.bss are set up: registers only. */
+void SystemInit(void)
+{
+    /* 4 wait states (120-150 MHz at 3.3 V), prefetch + I/D cache, before speeding up */
+    FLASH_ACR = 4u | (1u << 8) | (1u << 9) | (1u << 10);
+    while ((FLASH_ACR & 0xFu) != 4u) { }
+
+    /* HSI / M=8 * N=128 = 256 MHz VCO, / P=2 = 128 MHz (Q=8, R=2 unused) */
+    RCC_PLLCFGR = 8u | (128u << 6) | (0u << 16) | (8u << 24) | (2u << 28);
+    RCC_CR |= (1u << 24);
+    while (!(RCC_CR & (1u << 25))) { }
+
+    /* APB1 = /4 = 32 MHz, APB2 = /2 = 64 MHz, SYSCLK = PLL */
+    RCC_CFGR = (5u << 10) | (4u << 13) | 2u;
+    while ((RCC_CFGR & (3u << 2)) != (2u << 2)) { }
+}
 
 void delay_ms(uint32_t ms)
 {
-    SYST_RVR = 16000 - 1;
+    SYST_RVR = SYSCLK_HZ / 1000u - 1u;
     SYST_CVR = 0;
     SYST_CSR = 5;
 
@@ -64,7 +79,7 @@ uint32_t millis(void)
 
     if (!running)                   /* same SysTick set-up as delay_ms() */
     {
-        SYST_RVR = 16000 - 1;
+        SYST_RVR = SYSCLK_HZ / 1000u - 1u;
         SYST_CVR = 0;
         SYST_CSR = 5;
         running = 1;
