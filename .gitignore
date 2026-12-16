@@ -1,0 +1,10 @@
+# Build output (CubeIDE regenerates it)
+Debug/
+Release/
+
+# Per-machine IDE state
+.metadata/
+.settings/language.settings.xml
+
+# Flash dumps
+*.bin
