@@ -4,7 +4,6 @@
  * Initialisation follows the SD Physical Layer Simplified Specification
  * (SPI mode): >=74 clocks with CS high, CMD0, CMD8, ACMD41 (CMD55+CMD41),
  * CMD58 (CCS bit -> SDHC), CMD16(512) for byte-addressed cards.
- * NOT TESTED ON HARDWARE.
  */
 
 #include "sd_spi.h"

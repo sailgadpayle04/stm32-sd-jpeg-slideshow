@@ -1,13 +1,11 @@
 /*
- * main.c - STM32 NUCLEO-F446RE + 3.5" ILI9486 shield: SD card JPEG slideshow
+ * main.c - STM32 NUCLEO-F446RE + 3.5" ILI9488 shield: SD card JPEG slideshow
  *
  * Bare metal, no HAL. Sequence:
  *   GPIO -> TFT -> start-up screen -> SD init -> FatFs mount -> scan root
  *   directory -> slideshow (3 s per image, fit screen, wrap around).
  * Every failure is shown on the TFT with a numeric code; the firmware keeps
  * running (bad images are skipped, storage errors are retried).
- *
- * NOT TESTED ON HARDWARE.
  */
 
 #include <stdint.h>
@@ -147,7 +145,7 @@ static void startup_screen(void)
     tft_rect(0, 0, TFT_W, 55, BLUE);
     tft_text(20, 15, "SD JPEG VIEWER", WHITE, BLUE, 2);
     tft_text(20, 75,  "NUCLEO F446RE", WHITE, BLACK, 2);
-    tft_text(20, 100, "ILI9486 320X480", CYAN, BLACK, 2);
+    tft_text(20, 100, "ILI9488 320X480", CYAN, BLACK, 2);
     tft_text(20, 125, "STAGE:", YELLOW, BLACK, 1);
     tft_number(60, 125, APP_STAGE, YELLOW, BLACK, 1);
 
